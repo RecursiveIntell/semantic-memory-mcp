@@ -44,12 +44,8 @@ search = [
     "semantic-memory/admin-ops",
     "semantic-memory/late-interaction",
     "semantic-memory/turbo-quant-codec",
-    # NOTE: semantic-memory/fib-quant-codec is intentionally NOT enabled by
-    # `search`: it is a reserved gate for the in-flight PolyKV/FibQuant
-    # artifact workstream, and enabling it would require the yanked
-    # poly-kv 0.1.0-alpha.1 dependency that crates.io cannot resolve.
-    # Enable the mcp's own `fib-quant-codec` feature explicitly once the
-    # artifact adapter is published.
+    # The Libraries codec adapter targets an unpublished development API.
+    # Keep it opt-in until its artifact and reader contracts are released.
     "semantic-memory/rl-routing",
     "candle-embedder",
     "claim-integration",
@@ -119,5 +115,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 tempfile = "3"
-semantic-memory = { path = "../semantic-memory", default-features = false, features = ["testing"] }
-
+semantic-memory = { version = "0.5.15", path = "../semantic-memory", default-features = false, features = ["testing"] }

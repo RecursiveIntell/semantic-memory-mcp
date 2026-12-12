@@ -81,7 +81,12 @@ Then add to your MCP client config:
 
 ### Option 3: Build from source
 
-From a checkout with the sibling path dependencies present:
+The 0.5.9 development tree requires claim-ledger 0.3.0 for claim integration.
+Keep registry installs on 0.5.8 until the upgrade is published. Builds without
+the search feature have no ledger index and return `persisted_unjudged`
+for fact search results, even when the optional ledger dependency is enabled.
+
+Build with the sibling packages from [Libraries](https://github.com/RecursiveIntell/Libraries) present.
 
 ```bash
 cargo build --release
@@ -664,4 +669,3 @@ Apache-2.0. See [LICENSE](LICENSE).
 - [Claude Code plugin reference](https://code.claude.com/docs/en/plugins-reference)
 - [Codex MCP](https://developers.openai.com/codex/mcp)
 - [Codex Agent Skills](https://developers.openai.com/codex/skills)
-

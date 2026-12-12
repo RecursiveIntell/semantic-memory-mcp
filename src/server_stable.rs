@@ -1,6 +1,6 @@
 //! Compile-time stable MCP router.
 //!
-//! Selected only by `--no-default-features --features stable`. Advanced,
+//! Selected when the search feature is absent. Advanced,
 //! preview, parser, claim-ledger, routing, decoder, and admin tools are absent
 //! from this compilation unit and cannot be re-enabled at runtime.
 
@@ -219,47 +219,12 @@ impl SemanticMemoryServer {
         Ok(structured_output(value))
     }
 
-    #[cfg(feature = "claim-integration")]
-    fn trust_for_fact(&self, bare_fact_id: &str) -> String {
-        self.claim_trust
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .trust_for_fact(bare_fact_id)
-    }
-
-    #[cfg(not(feature = "claim-integration"))]
-    fn trust_for_fact(&self, _bare_fact_id: &str) -> String {
-        "persisted_unjudged".to_string()
-    }
-
-    #[cfg(feature = "claim-integration")]
-    fn auto_link_fact_to_claims(&self, bare_fact_id: &str, content: &str) {
-        self.claim_trust
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .auto_link_content(bare_fact_id, content);
-    }
-
-    #[cfg(not(feature = "claim-integration"))]
-    fn auto_link_fact_to_claims(&self, _bare_fact_id: &str, _content: &str) {}
-
+    // The stable profile has no claim ledger or trust index. Even when
+    // claim-integration is compiled, search content cannot confer trust.
     fn enrich_results_with_trust(&self, results: &mut [serde_json::Value]) {
-        for result in results.iter_mut() {
-            let bare_fact_id = result
-                .get("memory_id")
-                .and_then(|v| v.as_str())
-                .map(|s| s.strip_prefix("fact:").unwrap_or(s).to_string());
-            let Some(bare_fact_id) = bare_fact_id else {
-                continue;
-            };
-            if let Some(content) = result.get("content").and_then(|v| v.as_str()) {
-                self.auto_link_fact_to_claims(&bare_fact_id, content);
-            }
-            if let Some(obj) = result.as_object_mut() {
-                obj.insert(
-                    "trust".to_string(),
-                    serde_json::Value::String(self.trust_for_fact(&bare_fact_id)),
-                );
+        for result in results {
+            if result.get("memory_id").and_then(|id| id.as_str()).is_some() {
+                result["trust"] = serde_json::json!("persisted_unjudged");
             }
         }
     }
@@ -724,8 +689,7 @@ impl SemanticMemoryServer {
                 results.push(hit);
             }
         }
-        // T2.6: Enrich search results with claim-ledger support state.
-        // Best-effort: falls back to "persisted_unjudged" when no claim exists.
+        // Stable search never infers trust from retrieved text.
         self.enrich_results_with_trust(&mut results);
 
         // P1.3: Factor graph reranking (opt-in via integration feature).
@@ -1369,7 +1333,7 @@ mod tests {
             BridgeConfig {
                 memory_dir: dir.path().to_path_buf(),
                 embedder_backend: EmbedderBackend::Mock,
-                embedding_url: String::new(),
+                embedding_url: "http://127.0.0.1:11434".into(),
                 embedding_model: "mock".into(),
                 embedding_dims: 768,
                 turbo_quant_enabled: false,
@@ -1383,6 +1347,18 @@ mod tests {
         )
         .unwrap();
         (dir, SemanticMemoryServer::new(bridge, "stable"))
+    }
+
+    #[test]
+    fn stable_search_does_not_promote_claims() {
+        let (_dir, server) = open_server();
+        let mut rows = [
+            serde_json::json!({"memory_id":"fact:abc", "content":"claim:abc", "trust":"verified"}),
+            serde_json::json!({"summary":"metadata"}),
+        ];
+        server.enrich_results_with_trust(&mut rows);
+        assert_eq!(rows[0]["trust"], "persisted_unjudged");
+        assert!(rows[1].get("trust").is_none());
     }
 
     #[test]
@@ -1435,7 +1411,7 @@ mod tests {
             BridgeConfig {
                 memory_dir: dir.path().join("other"),
                 embedder_backend: EmbedderBackend::Mock,
-                embedding_url: String::new(),
+                embedding_url: "http://127.0.0.1:11434".into(),
                 embedding_model: "mock".into(),
                 embedding_dims: 768,
                 turbo_quant_enabled: false,

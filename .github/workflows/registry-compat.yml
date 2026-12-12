@@ -1,0 +1,38 @@
+name: Registry compatibility
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [minimal, full]
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage the ledger candidate for pull requests
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v6
+        with:
+          repository: RecursiveIntell/Libraries
+          ref: 837387c60cd8f99b643f94733881d5aacf2aa0ad
+          path: .ci-libraries
+          sparse-checkout: claim-ledger
+          persist-credentials: false
+      - name: Check the server with registry dependencies
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            export LEDGER_SOURCE="$GITHUB_WORKSPACE/.ci-libraries/claim-ledger"
+          fi
+          bash scripts/registry-check.sh ${{ matrix.lane }}
+      - if: github.event_name == 'workflow_dispatch' && matrix.lane == 'full'
+        run: bash scripts/registry-check.sh release
