@@ -1298,23 +1298,6 @@ checksum = "9f1f227452a390804cdb637b74a86990f2a7d7ba4b7d5693aac9b4dd6defd8d6"
 
 [[package]]
 name = "fib-quant"
-version = "0.1.0-alpha.1"
-dependencies = [
- "bincode 1.3.3",
- "blake3",
- "half",
- "nalgebra 0.33.3",
- "rand 0.8.6",
- "rand_chacha 0.3.1",
- "rand_distr 0.4.3",
- "serde",
- "serde_json",
- "statrs 0.17.1",
- "thiserror 2.0.18",
-]
-
-[[package]]
-name = "fib-quant"
 version = "0.1.0-beta.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3af15d39f9a2932f9abfd3253334a20fd14f9e9222d6a1e8df81e2b17e1ebd00"
@@ -1329,6 +1312,23 @@ dependencies = [
  "rand_chacha 0.3.1",
  "rand_distr 0.4.3",
  "rayon",
+ "serde",
+ "serde_json",
+ "statrs 0.17.1",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "fib-quant"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "bincode 1.3.3",
+ "blake3",
+ "half",
+ "nalgebra 0.33.3",
+ "rand 0.8.6",
+ "rand_chacha 0.3.1",
+ "rand_distr 0.4.3",
  "serde",
  "serde_json",
  "statrs 0.17.1",
@@ -3048,11 +3048,11 @@ checksum = "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
 
 [[package]]
 name = "poly-kv"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 dependencies = [
  "bincode 2.0.1",
  "blake3",
- "fib-quant 0.1.0-alpha.1",
+ "fib-quant 0.2.0-alpha.1",
  "quant-codec-core",
  "serde",
  "serde_json",
@@ -3176,7 +3176,7 @@ checksum = "1d8f70e07b9c3962945a74e59ca1c511bba65b6419468acc217c457d93f3c740"
 
 [[package]]
 name = "quant-codec-core"
-version = "0.1.0-alpha.1"
+version = "0.2.0-alpha.1"
 dependencies = [
  "blake3",
  "serde",
