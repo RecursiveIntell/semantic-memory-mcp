@@ -43,7 +43,6 @@ search = [
     "subgraph-pruning",
     "semantic-memory/admin-ops",
     "semantic-memory/late-interaction",
-    "semantic-memory/turbo-quant-codec",
     # The Libraries codec adapter targets an unpublished development API.
     # Keep it opt-in until its artifact and reader contracts are released.
     "semantic-memory/rl-routing",
