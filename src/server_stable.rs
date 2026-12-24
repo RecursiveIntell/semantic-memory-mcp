@@ -62,6 +62,9 @@ fn structured_output(value: serde_json::Value) -> Json<StructuredOutput> {
 #[derive(Debug, serde::Serialize, serde::Deserialize, JsonSchema)]
 pub struct StatsOutput {
     pub ok: bool,
+    /// Always an object. A bare `Value` would publish the schema `true`, which
+    /// strict MCP clients reject together with the whole tool list.
+    #[schemars(with = "serde_json::Map<String, serde_json::Value>")]
     pub components: serde_json::Value,
     pub facts: Option<u64>,
     pub chunks: Option<u64>,
@@ -1401,6 +1404,30 @@ mod tests {
         ] {
             assert!(!server.exposes_tool(forbidden));
         }
+    }
+
+    /// JSON Schema allows `true` as a property's schema. MCP clients that model
+    /// `properties` as a map of objects refuse the whole tool list over one.
+    #[test]
+    fn every_tool_property_has_an_object_schema() {
+        let mut bare = Vec::new();
+        for tool in SemanticMemoryServer::tool_router().list_all() {
+            for schema in [Some(&tool.input_schema), tool.output_schema.as_ref()]
+                .into_iter()
+                .flatten()
+            {
+                let properties = schema.get("properties").and_then(|value| value.as_object());
+                for (name, property) in properties.into_iter().flatten() {
+                    if !property.is_object() {
+                        bare.push(format!("{}.{name}", tool.name));
+                    }
+                }
+            }
+        }
+        assert!(
+            bare.is_empty(),
+            "properties without an object schema: {bare:?}"
+        );
     }
 
     #[test]
