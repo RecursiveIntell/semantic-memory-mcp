@@ -13,7 +13,11 @@ import json
 import re
 
 # Import the HTTP client
-sys.path.insert(0, os.path.expanduser("~/.hermes/agent-hooks"))
+sys.path.insert(
+    0,
+    os.environ.get("SEMANTIC_MEMORY_HOOKS_DIR")
+    or os.path.expanduser("~/.hermes/agent-hooks"),
+)
 from sm_http_client import http_available, http_add_fact, get_http_port
 
 

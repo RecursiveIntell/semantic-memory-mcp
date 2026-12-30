@@ -655,6 +655,15 @@ Integration asset validation is read-only:
 python3 integrations/tests/validate_integrations.py
 ```
 
+## Hook file locations
+
+The optional Python hooks look in your home directory by default. Override with:
+
+| Variable | Default |
+|---|---|
+| `SEMANTIC_MEMORY_HOOKS_DIR` | `~/.hermes/agent-hooks` |
+| `SEMANTIC_MEMORY_HTTP_TOKEN_FILE` | `~/.hermes/semantic-memory-http-admin.token` |
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
