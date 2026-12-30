@@ -1,6 +1,7 @@
 [package]
 name = "semantic-memory-mcp"
-version = "0.5.9"
+version = "0.5.10"
+exclude = ["**/__pycache__/**", "**/*.pyc"]
 edition = "2021"
 rust-version = "1.75"
 license = "Apache-2.0"
