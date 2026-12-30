@@ -10,9 +10,10 @@ Receipts are stored as facts in semantic memory with memory_kind=observation.
 import sys
 import json
 import re
+import os
 
 # Import the HTTP client
-sys.path.insert(0, "/home/sikmindz/.hermes/agent-hooks")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sm_http_client import http_available, http_add_fact, get_http_port
 
 

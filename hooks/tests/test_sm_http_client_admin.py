@@ -1,3 +1,4 @@
+import re
 import importlib.util
 import json
 import os
@@ -69,12 +70,37 @@ def test_record_outcome_uses_admin_endpoint(monkeypatch):
     monkeypatch.setattr(mod, "http_available", lambda port=None: True)
     result = mod.http_record_outcome("query", outcome="good", query_class="A")
     assert result["ok"] is True
-    # http_record_outcome calls /v1/mcp with sm_record_outcome MCP tool
+    # http_record_outcome posts to the warm server's /record-outcome route.
     assert len(calls) == 1
-    assert calls[0][0] == "/v1/mcp"
-    assert calls[0][1]["params"]["name"] == "sm_record_outcome"
-    assert calls[0][1]["params"]["arguments"]["query"] == "query"
-    assert calls[0][1]["params"]["arguments"]["outcome"] == "good"
+    assert calls[0][0] == "/record-outcome"
+    assert calls[0][1] == {"query": "query", "outcome": "good"}
+
+
+def test_outcome_route_is_served_by_warm_server_not_v1_mcp():
+    # Regression: /v1/mcp returns 404 on the warm server, silently dropping RL feedback.
+    source = (Path(__file__).resolve().parents[1] / "sm_http_client.py").read_text()
+    assert '"/v1/mcp"' not in source
+    assert '"/record-outcome"' in source
+
+
+def test_token_falls_back_to_ares_before_legacy_hermes(monkeypatch, tmp_path):
+    mod = load_module()
+    monkeypatch.delenv("SEMANTIC_MEMORY_MCP_TOKEN", raising=False)
+    monkeypatch.delenv("SEMANTIC_MEMORY_MCP_TOKEN_FILE", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / ".ares").mkdir()
+    (tmp_path / ".hermes").mkdir()
+    (tmp_path / ".hermes" / "semantic-memory-mcp.token").write_text("legacy\n")
+    assert mod.mcp_http_token() == "legacy"
+    (tmp_path / ".ares" / "semantic-memory-mcp.token").write_text("current\n")
+    assert mod.mcp_http_token() == "current"
+
+
+def test_no_hardcoded_hermes_paths_in_hook_sources():
+    # No absolute machine-specific ~/.hermes paths; legacy ~ fallbacks are allowed.
+    hooks = Path(__file__).resolve().parents[1]
+    for name in ("sm_http_client.py", "sm-tool-receipts.py", "sm-autocapture.py", "sm-dedup-guard.py"):
+        assert not re.search(r"/home/[^/\s\"']+/\.hermes", (hooks / name).read_text()), name
 
 
 def test_http_available_authenticates_health_probe(monkeypatch):

@@ -21,3 +21,5 @@ CLAUDE.md
 *.manifest.json
 *.report.md
 z.py
+__pycache__/
+*.pyc

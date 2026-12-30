@@ -131,7 +131,7 @@ def admin_token():
     if env_token:
         return env_token
     try:
-        return Path(os.environ.get("SEMANTIC_MEMORY_HTTP_TOKEN_FILE", "/home/sikmindz/.hermes/semantic-memory-http-admin.token")).read_text().strip()
+        return _first_token_file("SEMANTIC_MEMORY_HTTP_TOKEN_FILE", ["semantic-memory-http-admin.token"])
     except Exception:
         return ""
 
@@ -246,8 +246,9 @@ def resolve_binary():
     return None
 
 def memory_dir():
+    # Canonical store is ~/.ares/semantic-memory.db. ~/.hermes is a legacy, non-authoritative location.
     return os.environ.get("SEMANTIC_MEMORY_DIR",
-                          str(Path.home() / ".hermes/semantic-memory.db"))
+                          str(Path.home() / ".ares/semantic-memory.db"))
 
 def rpc_call_fallback(tool, arguments, timeout=15):
     """Spawn a new MCP process for a single RPC call (fallback)."""
@@ -345,19 +346,25 @@ def add_fact(content, namespace="general", source=None, timeout=DEFAULT_TIMEOUT)
 MCP_HTTP_DEFAULT_PORT = 1739
 
 
+def _first_token_file(env_name, names):
+    """Return the first readable token file: explicit env path, then ~/.ares, then legacy ~/.hermes."""
+    explicit = os.environ.get(env_name)
+    candidates = [explicit] if explicit else []
+    candidates += [str(Path.home() / ".ares" / name) for name in names]
+    candidates += [str(Path.home() / ".hermes" / name) for name in names]
+    for candidate in candidates:
+        try:
+            return Path(candidate).read_text().strip()
+        except OSError:
+            continue
+    return ""
+
+
 def mcp_http_token():
     env_token = os.environ.get("SEMANTIC_MEMORY_MCP_TOKEN")
     if env_token:
         return env_token
-    try:
-        return Path(
-            os.environ.get(
-                "SEMANTIC_MEMORY_MCP_TOKEN_FILE",
-                str(Path.home() / ".hermes" / "semantic-memory-mcp.token"),
-            )
-        ).read_text().strip()
-    except Exception:
-        return ""
+    return _first_token_file("SEMANTIC_MEMORY_MCP_TOKEN_FILE", ["semantic-memory-mcp.token"])
 
 
 def mcp_http_call(tool, arguments, timeout=DEFAULT_TIMEOUT):
@@ -425,18 +432,9 @@ def http_record_outcome(query, outcome="good", query_class="A", timeout=3):
         port = get_http_port()
         if not http_available(port=port):
             return None
-        payload = {
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "tools/call",
-            "params": {
-                "name": "sm_record_outcome",
-                "arguments": {
-                    "query": query[:200],
-                    "outcome": outcome,
-                },
-            },
-        }
-        return http_json("/v1/mcp", payload=payload, method="POST", port=port, timeout=timeout)
+        # The warm server exposes outcome recording at POST /record-outcome
+        # (write-capable profiles only). /v1/mcp does not exist and 404s.
+        payload = {"query": query[:200], "outcome": outcome}
+        return http_json("/record-outcome", payload=payload, method="POST", port=port, timeout=timeout)
     except Exception:
         return None

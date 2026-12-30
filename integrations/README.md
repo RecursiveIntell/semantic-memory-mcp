@@ -15,7 +15,7 @@ remains authoritative for the selected build and runtime profile.
 | Profile | Visible intent | Recommended use |
 | --- | --- | --- |
 | `lean` / `standard` | Four governed read-only tools: witnessed search, stored replay, assertion decision, action decision | Autonomous or least-privilege recall |
-| `agent` | Current `main` source (crate `0.5.8`): 12 bounded tools (11 read-only plus governed `sm_add_fact` write). The GitHub `v1.1.0` tag (crate `0.5.6`) omits `sm_add_fact` from `agent`. | Trusted coding agents; `sm_add_fact` requires the operator-authority token. On `0.5.6`, use `full` or upgrade to a build with the updated `agent` allowlist. |
+| `agent` | Crate `0.5.10`: 12 bounded tools (11 read-only plus governed `sm_add_fact` write), verified by `tools/list`. Older tags (`0.5.6`) omit `sm_add_fact` from `agent`. | Trusted coding agents; `sm_add_fact` requires the operator-authority token. On older builds, use `full` or upgrade. |
 | `full` | Every compiled router tool, including operator/admin surfaces | Interactive operators with explicit approvals |
 
 Do not infer the full profile's count from this repository: compile-time

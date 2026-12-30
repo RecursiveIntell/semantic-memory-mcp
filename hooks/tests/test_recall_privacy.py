@@ -65,7 +65,10 @@ def _prepare_main(monkeypatch, query, *, graph_results=None, edges_loaded=1, dir
     return endpoints, routed
 
 
-def test_injection_ledger_is_off_by_default(monkeypatch):
+def test_injection_ledger_is_off_by_default(monkeypatch, tmp_path):
+    # Isolate HOME: the default ledger path must never be read from or written
+    # to the operator's live store.
+    monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("SM_INJECTION_LEDGER", raising=False)
     default_path = Path(os.environ["HOME"]) / ".ares/semantic-memory.db/recall-injection-ledger.jsonl"
     default_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)

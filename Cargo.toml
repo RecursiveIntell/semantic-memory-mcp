@@ -1,6 +1,6 @@
 [package]
 name = "semantic-memory-mcp"
-version = "0.5.9"
+version = "0.5.10"
 edition = "2021"
 rust-version = "1.75"
 license = "Apache-2.0"
@@ -90,13 +90,13 @@ orchestration = [
 hnsw = ["semantic-memory/hnsw"]
 
 [dependencies]
-semantic-memory = { version = "0.5.15", path = "../semantic-memory", default-features = false }
+semantic-memory = { version = "0.7.0", path = "../semantic-memory", default-features = false }
 stack-ids = { version = "0.1.3", path = "../stack-ids" }
 claim-ledger = { version = "0.3.0", path = "../claim-ledger", optional = true }
 llm-output-parser = { version = "0.2.0", path = "../llm-output-parser", optional = true }
 knowledge-runtime = { version = "0.1.0", path = "../knowledge-runtime", optional = true }
-boundary-compiler = { version = "0.1.0", path = "../boundary-compiler" }
-rmcp = { version = "3.9", features = ["server", "transport-io", "transport-streamable-http-server", "tower"] }
+boundary-compiler = { version = "0.2.0", path = "../boundary-compiler" }
+rmcp = { version = "3.17", features = ["server", "transport-io", "transport-streamable-http-server", "tower"] }
 axum = "0.8"
 bytes = "1"
 http-body-util = "0.1"
@@ -115,4 +115,4 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 tempfile = "3"
-semantic-memory = { version = "0.5.15", path = "../semantic-memory", default-features = false, features = ["testing"] }
+semantic-memory = { version = "0.7.0", path = "../semantic-memory", default-features = false, features = ["testing"] }
