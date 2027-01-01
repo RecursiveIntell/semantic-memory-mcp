@@ -131,7 +131,7 @@ def admin_token():
     if env_token:
         return env_token
     try:
-        return Path(os.environ.get("SEMANTIC_MEMORY_HTTP_TOKEN_FILE", "/home/sikmindz/.hermes/semantic-memory-http-admin.token")).read_text().strip()
+        return Path(os.environ.get("SEMANTIC_MEMORY_HTTP_TOKEN_FILE", os.path.expanduser("~/.hermes/semantic-memory-http-admin.token"))).read_text().strip()
     except Exception:
         return ""
 

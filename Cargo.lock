@@ -4027,7 +4027,7 @@ dependencies = [
 
 [[package]]
 name = "semantic-memory-mcp"
-version = "0.5.9"
+version = "0.5.10"
 dependencies = [
  "anyhow",
  "axum",
@@ -4891,7 +4891,7 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "turbo-quant"
-version = "0.2.0"
+version = "0.2.4"
 dependencies = [
  "cc",
  "nalgebra 0.33.3",

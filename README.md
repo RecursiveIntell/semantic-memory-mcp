@@ -60,10 +60,10 @@ Or add to your MCP client config:
 
 ### Option 2: Cargo install
 
-Install the non-yanked 0.5.8 release from crates.io. This README describes the checked-in source; inspect the installed binary's `--help` when comparing release behavior with newer main-branch changes:
+Install the 0.5.10 release from crates.io. This README describes the checked-in source; inspect the installed binary's `--help` when comparing release behavior with newer main-branch changes:
 
 ```bash
-cargo install semantic-memory-mcp --locked --version '=0.5.8'
+cargo install semantic-memory-mcp --locked --version '=0.5.10'
 ```
 
 Then add to your MCP client config:
@@ -81,8 +81,7 @@ Then add to your MCP client config:
 
 ### Option 3: Build from source
 
-The 0.5.9 development tree requires claim-ledger 0.3.0 for claim integration.
-Keep registry installs on 0.5.8 until the upgrade is published. Builds without
+Release 0.5.10 uses claim-ledger 0.3.0 for claim integration. Builds without
 the search feature have no ledger index and return `persisted_unjudged`
 for fact search results, even when the optional ledger dependency is enabled.
 
@@ -655,6 +654,15 @@ Integration asset validation is read-only:
 ```bash
 python3 integrations/tests/validate_integrations.py
 ```
+
+## Hook file locations
+
+The optional Python hooks look in your home directory by default. Override with:
+
+| Variable | Default |
+|---|---|
+| `SEMANTIC_MEMORY_HOOKS_DIR` | `~/.hermes/agent-hooks` |
+| `SEMANTIC_MEMORY_HTTP_TOKEN_FILE` | `~/.hermes/semantic-memory-http-admin.token` |
 
 ## License
 
